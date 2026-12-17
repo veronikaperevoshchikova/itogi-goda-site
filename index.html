@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffcfc">
+  <title>Мой 2026 · Итоги года</title>
+  <link rel="icon" href="assets/my-2026-cat.png">
+  <link rel="stylesheet" href="assets/fonts/faces.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/photos.js"></script>
+  <script defer src="assets/design.js"></script>
+  <script defer src="design-renderer.js"></script>
+  <script defer src="project-data/static/events.js"></script>
+  <script defer src="project-backup.js"></script>
+  <script defer src="archive.js"></script>
+  <script defer src="viewport-layout.js"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+  <dialog id="photo-preview" aria-label="Просмотр фотографий">
+    <form method="dialog"><button type="submit" class="preview-close" aria-label="Закрыть просмотр" autofocus>×</button></form>
+    <div class="preview-frame"><img alt="" draggable="false"></div>
+    <div class="preview-navigation" hidden>
+      <button type="button" class="preview-prev" aria-label="Предыдущее фото">←</button>
+      <output class="preview-count" aria-live="polite"></output>
+      <button type="button" class="preview-next" aria-label="Следующее фото">→</button>
+    </div>
+  </dialog>
+  <main id="viewport"><div id="stage"></div><div id="mobile-footer" hidden></div></main>
+  <button type="button" id="edit-mode" hidden>Открыть редактор</button>
+  <dialog id="event-picker" class="panel">
+    <form method="dialog" class="panel-top"><h2 id="event-picker-title"></h2><button aria-label="Закрыть">×</button></form>
+    <div id="picker-events"></div>
+  </dialog>
+  <dialog id="editor" class="panel" aria-labelledby="editor-title">
+    <form method="dialog" class="panel-top"><h2 id="editor-title">Редактор событий</h2><button aria-label="Закрыть редактор">×</button></form>
+    <div id="editor-body"></div>
+  </dialog>
+  <dialog id="crop-editor" class="panel" aria-labelledby="crop-title">
+    <form method="dialog" class="panel-top"><h2 id="crop-title">Обрезка фотографии</h2><button aria-label="Закрыть обрезку">×</button></form>
+    <div id="crop-body"></div>
+  </dialog>
+  <p id="status" role="status" class="visually-hidden"></p>
+</body>
+</html>
