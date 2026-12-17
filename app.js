@@ -390,7 +390,7 @@ const Site = (() => {
     picker.showModal();
   }
 
-  function calendar(el, layer, month) {
+  function calendar(el, layer, month, activeDate) {
     if (!month) return;
     const crop = ViewportLayout.calendarCrop;
     const scale = Math.min(layer.w / crop.width, layer.h / crop.height);
@@ -404,13 +404,37 @@ const Site = (() => {
     Object.assign(img.style, { left: left + 'px', top: top + 'px', width: 311 * scale + 'px', height: 402 * scale + 'px' });
     el.classList.add('calendar-window');
     el.append(img);
+    const offset = (new Date(Date.UTC(2026, month.index, 1)).getUTCDay() + 6) % 7;
+    const monthPrefix = `2026-${String(month.index + 1).padStart(2, '0')}-`;
+    const activeDay = activeDate?.startsWith(monthPrefix) ? Number(activeDate.slice(-2)) : 0;
+    const cells = month.cells.flat();
+    const ink = Design.color(month.ink);
+    if (activeDay) {
+      const cell = cells[offset + activeDay - 1];
+      if (cell) {
+        const [x, y, w] = cell;
+        // The calendar artwork has slightly larger number glyphs in January.
+        const january = month.index === 0;
+        const upperRow = offset + activeDay <= 7;
+        const insetX = (january ? 6 : 3) + (activeDay >= 10 ? 1.5 : 0);
+        const insetY = january ? (upperRow ? 10 : 9) : 5.5;
+        const diameter = (january ? 15 : 12) * scale;
+        const marker = document.createElement('span');
+        marker.className = 'calendar-active-date';
+        marker.setAttribute('aria-hidden', 'true');
+        Object.assign(marker.style, {
+          left: left + (x + w - insetX) * scale + 'px', top: top + (y + insetY) * scale + 'px',
+          width: diameter + 'px', height: diameter + 'px', color: ink,
+        });
+        el.append(marker);
+      }
+    }
     const monthEvents = Archive.calendarEvents().filter(event => Archive.evMonth(event.date) === month.index + 1);
     if (!monthEvents.length) return;
     const { font, weight, size, inset, bottom } = month.eventStyle;
-    const offset = (new Date(Date.UTC(2026, month.index, 1)).getUTCDay() + 6) % 7;
-    for (const [i, rect] of month.cells.flat().entries()) {
+    for (const [i, rect] of cells.entries()) {
       const day = i - offset + 1;
-      const date = `2026-${String(month.index + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const date = `${monthPrefix}${String(day).padStart(2, '0')}`;
       const events = monthEvents.filter(event => event.date === date);
       if (!events.length) continue;
       const [x, y, w, h] = rect;
@@ -420,7 +444,7 @@ const Site = (() => {
       Object.assign(button.style, {
         left: left + x * scale + 'px', top: top + y * scale + 'px', width: w * scale + 'px', height: h * scale + 'px',
         fontFamily: `"${font}", "Roboto Condensed", sans-serif`, fontWeight: weight,
-        fontSize: Math.max(4.2, size * scale) + 'px', color: Design.color(month.ink),
+        fontSize: Math.max(4.2, size * scale) + 'px', color: ink,
         padding: `0 ${inset * scale}px ${bottom * scale}px`,
       });
       button.title = events.map(e => e.title).join(', ');
@@ -520,7 +544,10 @@ const Site = (() => {
       alignStoryCards(frame);
       decorateStory(frame, view);
     }
-    const root = Design.renderLayer(frame, { link, calendar }, true);
+    const root = Design.renderLayer(frame, {
+      link,
+      calendar: (el, layer, month) => calendar(el, layer, month, view?.event?.date),
+    }, true);
     root.dataset.scene = scene;
     if (availableWidth !== 1440) root.dataset.layout = 'compact';
     createEditorLink(root);
