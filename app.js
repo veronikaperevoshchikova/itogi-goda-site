@@ -412,19 +412,19 @@ const Site = (() => {
     if (activeDay) {
       const cell = cells[offset + activeDay - 1];
       if (cell) {
-        const [x, y, w] = cell;
-        // The calendar artwork has slightly larger number glyphs in January.
+        const [x, y, w, h] = cell;
+        // Leave one artwork pixel between the badge and each cell border.
         const january = month.index === 0;
-        const upperRow = offset + activeDay <= 7;
-        const insetX = (january ? 6 : 3) + (activeDay >= 10 ? 1.5 : 0);
-        const insetY = january ? (upperRow ? 10 : 9) : 5.5;
-        const diameter = (january ? 15 : 12) * scale;
+        const size = Math.min(january ? 14 : 12, w - 2, h - 2);
+        const minInset = size / 2 + 1;
+        const insetY = Math.max(minInset, january ? 9 : 5.5);
+        const diameter = size * scale;
         const marker = document.createElement('span');
         marker.className = 'calendar-active-date';
         marker.textContent = String(activeDay);
         marker.setAttribute('aria-hidden', 'true');
         Object.assign(marker.style, {
-          left: left + (x + w - insetX) * scale + 'px', top: top + (y + insetY) * scale + 'px',
+          left: left + (x + w - minInset) * scale + 'px', top: top + (y + insetY) * scale + 'px',
           width: diameter + 'px', height: diameter + 'px',
           fontSize: Math.max(7, diameter * .6) + 'px', backgroundColor: ink,
         });
