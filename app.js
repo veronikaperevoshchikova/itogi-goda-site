@@ -421,10 +421,12 @@ const Site = (() => {
         const diameter = (january ? 15 : 12) * scale;
         const marker = document.createElement('span');
         marker.className = 'calendar-active-date';
+        marker.textContent = String(activeDay);
         marker.setAttribute('aria-hidden', 'true');
         Object.assign(marker.style, {
           left: left + (x + w - insetX) * scale + 'px', top: top + (y + insetY) * scale + 'px',
-          width: diameter + 'px', height: diameter + 'px', color: ink,
+          width: diameter + 'px', height: diameter + 'px',
+          fontSize: Math.max(7, diameter * .6) + 'px', backgroundColor: ink,
         });
         el.append(marker);
       }

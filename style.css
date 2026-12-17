@@ -223,7 +223,8 @@ body:has(.chapter-divider) :is(#viewport, #edit-mode) { visibility: hidden; }
 .calendar-window { overflow: hidden; }
 .calendar-active-date {
   position: absolute; z-index: 1; translate: -50% -50%;
-  border: clamp(1px, .15vw, 2px) solid currentColor; border-radius: 50%;
+  display: grid; place-items: center; border-radius: 50%;
+  color: white; font: 600 1em/1 "Roboto Condensed", Arial, sans-serif;
   pointer-events: none;
 }
 .calendar-event {
